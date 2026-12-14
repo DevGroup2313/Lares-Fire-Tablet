@@ -1,10 +1,10 @@
-NEXUS
+LARES
 THIRD-PARTY NOTICES
 Copyright (c) 2026 Yannie D. Forest. All rights reserved.
 ============================================================================
 
-Nexus's own work, and who may use it, is set out in LICENCE.txt. This file
-names the work of others that Nexus for the Fire tablet and Android carries,
+Lares' own work, and who may use it, is set out in LICENCE.txt. This file
+names the work of others that Lares for the Fire tablet and Android carries,
 with the licence of each; the full text of every licence named is given in
 part 4, as texts A, B, C and so on.
 
@@ -16,7 +16,7 @@ carry later versions of the same works, under the same licences.
 1. THE LETTERS
 ----------------------------------------------------------------------------
 
-The page that is Nexus (nexus.html) carries, inside it, the letters its
+The page that is Lares (lares.html) carries, inside it, the letters its
 words are set in: two typefaces of others, under new names.
 
   Doc Garamond, in regular, semibold and italic: made from Cormorant,
@@ -38,12 +38,12 @@ The page carries both licence texts as well, in a note beside the letters,
 so that the letters never travel without their licence.
 
 ----------------------------------------------------------------------------
-2. WHAT NEXUS FOR THE FIRE TABLET AND ANDROID CARRIES
+2. WHAT LARES FOR THE FIRE TABLET AND ANDROID CARRIES
 ----------------------------------------------------------------------------
 
-Nexus for the Fire tablet and Android shows the page in the device's own web
+Lares for the Fire tablet and Android shows the page in the device's own web
 view, a part of the device which the app uses and does not carry. The app is
-built from this repository's own Java code (nexus_android_project), and
+built from this repository's own Java code (lares_android_project), and
 carries these works of others:
 
 AndroidX libraries of the Android Open Source Project: androidx.webkit
@@ -70,7 +70,7 @@ the rest. The app itself records the versions of five of them, and Kotlin's
 own; each record agrees.
 
 ----------------------------------------------------------------------------
-3. TOOLS THAT MAKE NEXUS, NOT CARRIED IN IT
+3. TOOLS THAT MAKE LARES, NOT CARRIED IN IT
 ----------------------------------------------------------------------------
 
 The app is built on GitHub's machines with Gradle 8.14.3 and Google's

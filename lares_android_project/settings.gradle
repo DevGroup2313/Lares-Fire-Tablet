@@ -1,5 +1,5 @@
 /*
-   NEXUS  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+   LARES  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
    NO LICENCE IS GRANTED. See LICENCE.txt.
 */
 pluginManagement {
@@ -9,5 +9,5 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories { google(); mavenCentral() }
 }
-rootProject.name = 'Nexus'
+rootProject.name = 'Lares'
 include ':app'

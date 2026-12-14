@@ -1,12 +1,12 @@
 # made by the builds; never committed
-nexus_android_project/.gradle/
-nexus_android_project/build/
-nexus_android_project/app/build/
-nexus_android_project/local.properties
-nexus_android_project/selftest.log
+lares_android_project/.gradle/
+lares_android_project/build/
+lares_android_project/app/build/
+lares_android_project/local.properties
+lares_android_project/selftest.log
 selftest.log
 *.apk
 *.keystore
 *.jks
 # the page and the notices are copied in from the top of the repository by the build
-nexus_android_project/app/src/main/assets/
+lares_android_project/app/src/main/assets/

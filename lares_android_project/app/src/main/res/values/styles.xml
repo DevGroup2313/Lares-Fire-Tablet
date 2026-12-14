@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LARES  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+  NO LICENCE IS GRANTED. See LICENCE.txt.
+  Lares' window while it opens: its own day paper with dark status icons, and a lapis accent (never green);
+  the page then gives its own colours.
+-->
+<resources>
+    <color name="lares_window">#EEF2FB</color>
+    <style name="LaresWindow" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lares_window</item>
+        <item name="android:statusBarColor">@color/lares_window</item>
+        <item name="android:navigationBarColor">@color/lares_window</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorPrimary">@color/lares_window</item>
+        <item name="android:colorPrimaryDark">@color/lares_window</item>
+        <item name="android:colorAccent">#2B4A9E</item>
+    </style>
+</resources>

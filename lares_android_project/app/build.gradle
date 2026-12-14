@@ -1,8 +1,8 @@
 /*
-   NEXUS  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+   LARES  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
    NO LICENCE IS GRANTED. See LICENCE.txt.
 
-   The Fire tablet and Android app: the Nexus page (assets/nexus.html, copied
+   The Fire tablet and Android app: the Lares page (assets/lares.html, copied
    in by the cloud build) in a web view, served from the app itself.
 */
 plugins {
@@ -14,7 +14,7 @@ def repoRoot = rootProject.projectDir.parentFile
 def appFile = new File(repoRoot, 'app.json')
 def appCfg = appFile.exists() ? new groovy.json.JsonSlurper().parse(appFile) : [:]
 def appId = (appCfg.app_id ?: 'com.yannieforest.nexus').toString()
-def appName = (appCfg.name ?: 'Nexus').toString().replaceAll(/[^A-Za-z0-9 ._-]/, '').replaceAll(/\s+/, ' ').trim() ?: 'Nexus'
+def appName = (appCfg.name ?: 'Lares').toString().replaceAll(/[^A-Za-z0-9 ._-]/, '').replaceAll(/\s+/, ' ').trim() ?: 'Lares'
 def appVersion = (appCfg.version ?: '0.1').toString()
 if (!(appId ==~ /[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*)+/)) {
     throw new GradleException("app.json: app_id '${appId}' must look like com.example.myapp (letters and digits, dots between)")
@@ -37,14 +37,14 @@ android {
         targetSdk 34
         versionCode buildMinutes
         // the cloud build passes its build number
-        versionName (System.getenv('NEXUS_BUILD') ?: "${appVersion}.${buildDay}.0")
+        versionName (System.getenv('LARES_BUILD') ?: "${appVersion}.${buildDay}.0")
     }
 
     buildTypes {
         release {
             minifyEnabled false
             // Android's own debug key, which the cloud build keeps from one build to the next, so each new build
-            // installs over the one before and keeps Nexus's settings. No key or password is kept in this repository.
+            // installs over the one before and keeps Lares' settings. No key or password is kept in this repository.
             signingConfig signingConfigs.debug
         }
     }

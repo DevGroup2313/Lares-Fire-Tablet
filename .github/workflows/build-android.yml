@@ -1,9 +1,9 @@
-# NEXUS  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+# LARES  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
 # NO LICENCE IS GRANTED. See LICENCE.txt.
 #
-# Builds Nexus for Fire tablets and Android in the cloud, tests it on an
+# Builds Lares for Fire tablets and Android in the cloud, tests it on an
 # Android emulator (the page must load inside the app), and puts
-# Nexus-Android-Fire.apk on this repository's Releases page. Nothing is needed
+# Lares-Android-Fire.apk on this repository's Releases page. Nothing is needed
 # on your own computer.
 #
 # The signing key: Android installs a new build over an older one only when
@@ -11,15 +11,15 @@
 # debug key, made by the first build and then kept in this repository's build
 # cache (never in its files), so every build uses the same one. GitHub drops a
 # cache nobody has read for 7 days, so every Monday a small job only reads it.
-name: Build Nexus for Fire and Android
+name: Build Lares for Fire and Android
 
 on:
   push:
     branches: ['**']
     paths:
-      - 'nexus.html'
+      - 'lares.html'
       - 'app.json'
-      - 'nexus_android_project/**'
+      - 'lares_android_project/**'
       - 'tools/**'
       - '.github/workflows/build-android.yml'
   workflow_dispatch:
@@ -70,8 +70,8 @@ jobs:
           EOF
           # the build number: the version, the day and this repository's run number
           V="$(python3 -c 'import json;print(json.load(open("app.json")).get("version","0.1"))')"
-          echo "NEXUS_BUILD=$V.$(date -u +%Y%m%d).${{ github.run_number }}" >> "$GITHUB_ENV"
-          echo "NEXUS_RUNS_ON=Android 7 or newer, Fire OS 6 or newer" >> "$GITHUB_ENV"
+          echo "LARES_BUILD=$V.$(date -u +%Y%m%d).${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "LARES_RUNS_ON=Android 7 or newer, Fire OS 6 or newer" >> "$GITHUB_ENV"
 
       - name: Java 17
         uses: actions/setup-java@v5
@@ -88,10 +88,10 @@ jobs:
 
       - name: Put the current page into the app
         run: |
-          mkdir -p nexus_android_project/app/src/main/assets
-          cp nexus.html nexus_android_project/app/src/main/assets/nexus.html
-          cp LICENCE.txt THIRD_PARTY_NOTICES.txt nexus_android_project/app/src/main/assets/
-          echo "Fingerprint (SHA-256) of the page inside this build: $(sha256sum nexus.html | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p lares_android_project/app/src/main/assets
+          cp lares.html lares_android_project/app/src/main/assets/lares.html
+          cp LICENCE.txt THIRD_PARTY_NOTICES.txt lares_android_project/app/src/main/assets/
+          echo "Fingerprint (SHA-256) of the page inside this build: $(sha256sum lares.html | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Android SDK parts
         run: |
@@ -103,7 +103,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build the app
-        working-directory: nexus_android_project
+        working-directory: lares_android_project
         # chmod: a file uploaded through GitHub's website is not marked runnable
         run: |
           set -o pipefail
@@ -112,7 +112,7 @@ jobs:
             || { grep -E "error:|FAILURE|What went wrong" -A 2 "$RUNNER_TEMP/gradle.log" | head -12 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
           APK=app/build/outputs/apk/release/app-release.apk
           test -f "$APK" || { echo "::error::no signed app was made"; ls -la app/build/outputs/apk/release/ || true; exit 1; }
-          unzip -l "$APK" | grep -q "assets/nexus.html" || { echo "::error::the page is not inside the app"; exit 1; }
+          unzip -l "$APK" | grep -q "assets/lares.html" || { echo "::error::the page is not inside the app"; exit 1; }
           ls -la "$APK"
 
       - name: Keep the signing key for the next builds (the first build only)
@@ -126,7 +126,7 @@ jobs:
       - name: The app's signature
         run: |
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          "$BT/apksigner" verify --print-certs nexus_android_project/app/build/outputs/apk/release/app-release.apk | tee "$RUNNER_TEMP/certs.txt"
+          "$BT/apksigner" verify --print-certs lares_android_project/app/build/outputs/apk/release/app-release.apk | tee "$RUNNER_TEMP/certs.txt"
           echo "### Signature" >> "$GITHUB_STEP_SUMMARY"
           echo "* Signing certificate (SHA-256): \`$(grep -m1 'SHA-256' "$RUNNER_TEMP/certs.txt" | sed 's/.*: //')\`; the same in every build means each installs over the one before" >> "$GITHUB_STEP_SUMMARY"
           echo "* The key came from the build cache: ${{ steps.key.outputs.cache-hit == 'true' }}" >> "$GITHUB_STEP_SUMMARY"
@@ -146,9 +146,9 @@ jobs:
           ram-size: 3072M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash nexus_android_project/emulator_selftest.sh nexus_android_project/app/build/outputs/apk/release/app-release.apk
+          script: bash lares_android_project/emulator_selftest.sh lares_android_project/app/build/outputs/apk/release/app-release.apk
 
       - name: Publish to the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash tools/publish_release.sh "Fire and Android" nexus_android_project/app/build/outputs/apk/release/app-release.apk "${APP_FILE}-Android-Fire.apk"
+        run: bash tools/publish_release.sh "Fire and Android" lares_android_project/app/build/outputs/apk/release/app-release.apk "${APP_FILE}-Android-Fire.apk"

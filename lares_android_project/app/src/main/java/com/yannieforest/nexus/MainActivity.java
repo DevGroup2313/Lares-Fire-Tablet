@@ -1,5 +1,5 @@
 /*
-   NEXUS  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+   LARES  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
    NO LICENCE IS GRANTED. No copying, adaptation, redistribution, reverse
    engineering or commercial use without the author's written permission.
    See LICENCE.txt.
@@ -26,14 +26,14 @@ import android.webkit.WebView;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
 
-/* Nexus for Fire tablets and Android: one web view holding the page the app carries (assets/nexus.html), served from
+/* Lares for Fire tablets and Android: one web view holding the page the app carries (assets/lares.html), served from
    the app itself at a fixed secure address (https://appassets.androidplatform.net), so the page keeps its settings on
    the device as it would on a web address. Nothing is fetched from the network. A link to another site opens in the
    device's browser. The page is given two things only: the press felt under a finger (NexusNative.touch), and the
    colour of the bars round it, which follow its day or night (NexusNative.look). */
 public class MainActivity extends Activity {
     private static final String HOME = "appassets.androidplatform.net";
-    private static final String PAGE = "https://" + HOME + "/assets/nexus.html";
+    private static final String PAGE = "https://" + HOME + "/assets/lares.html";
     private static final String TAG = "NexusPage";
     private WebView web;
     private boolean selfTest;
@@ -132,7 +132,7 @@ public class MainActivity extends Activity {
                     view.postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            view.evaluateJavascript(SELFTEST_JS, value -> Log.i(TAG, "NEXUS_SELFTEST PAGE " + value));
+                            view.evaluateJavascript(SELFTEST_JS, value -> Log.i(TAG, "LARES_SELFTEST PAGE " + value));
                         }
                     }, 9000);
                 }

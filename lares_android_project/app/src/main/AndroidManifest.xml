@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  NEXUS  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+  LARES  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
   NO LICENCE IS GRANTED. See LICENCE.txt.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -12,7 +12,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@style/NexusWindow"
+        android:theme="@style/LaresWindow"
         android:hardwareAccelerated="true">
         <activity
             android:name=".MainActivity"

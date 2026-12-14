@@ -1,5 +1,5 @@
 #!/bin/bash
-# NEXUS  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+# LARES  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
 # NO LICENCE IS GRANTED. See LICENCE.txt.
 #
 # Run by the cloud build inside an Android emulator: install the app, start it
@@ -15,20 +15,20 @@ adb install -r "$APK" || { echo "::error::the app did not install on the emulato
 adb logcat -c
 adb shell am start -n "$APP_ID/com.yannieforest.nexus.MainActivity" --ez nexus_selftest true
 for i in $(seq 1 45); do
-  if adb logcat -d -s NexusPage:I | grep -c "NEXUS_SELFTEST PAGE" > /dev/null; then break; fi
+  if adb logcat -d -s NexusPage:I | grep -c "LARES_SELFTEST PAGE" > /dev/null; then break; fi
   sleep 4
 done
 adb logcat -d -s NexusPage:V AndroidRuntime:E > selftest.log 2>&1 || true
 echo "---------------- what the app said ----------------"
 tail -40 selftest.log
 echo "---------------------------------------------------"
-line=$(grep "NEXUS_SELFTEST PAGE" selftest.log | tail -1)
+line=$(grep "LARES_SELFTEST PAGE" selftest.log | tail -1)
 if [ -z "$line" ] || ! adb shell pidof "$APP_ID" > /dev/null 2>&1; then
   grep -E "FATAL|AndroidRuntime" selftest.log | head -5 | while IFS= read -r l; do echo "::error::$l"; done
   echo "::error::the app's page did not load on the emulator (see the log above)"
   exit 1
 fi
-json="${line#*NEXUS_SELFTEST PAGE }"
+json="${line#*LARES_SELFTEST PAGE }"
 echo "$json" | python3 -c '
 import json, sys
 r = json.loads(sys.stdin.read().strip())
@@ -36,7 +36,7 @@ c = r.get("crypto") or {}
 need = ("secure", "subtle", "storage", "aes", "raw", "ecdsa", "pkcs8", "reimport", "spki")
 yes = lambda k: "yes" if c.get(k) is True else "NO"
 cok = c.get("done") is True and all(c.get(k) is True for k in need)
-ok = r.get("title") == "Nexus" and r.get("sound") and r.get("drawing") and r.get("app") == "android" and cok
+ok = r.get("title") == "Lares" and r.get("sound") and r.get("drawing") and r.get("app") == "android" and cok
 print("### Android emulator test %s" % ("passed: the page loaded inside the app, with what the sign-in needs" if ok else "FAILED"))
 print("* Title %s; sounds %s; drawings %s; the app is reachable from the page: %s; %s characters" % (r.get("title"), r.get("sound"), r.get("drawing"), r.get("app"), r.get("chars")))
 print("* What the sign-in needs, at %s: a secure context %s; the browser\x27s cryptography %s; storage %s; PBKDF2 and AES-GCM %s (100,000 rounds in %s ms); "
