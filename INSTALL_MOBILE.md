@@ -6,7 +6,7 @@ NO LICENCE IS GRANTED. See LICENCE.txt.
 Each app file is built in the cloud from this repository and put on its
 **Releases** page (on the right of the repository's main page, or add
 `/releases/latest` to its address). Each new build replaces the files there.
-Nexus 0.9 is the ninth build to install: the app's look, its live 3D logo and
+Nexus 0.10 is the tenth build to install: the app's look, its live 3D logo and
 sphere, its sounds and its keys, with the example home it shows; the family's
 top bar, a side bar that folds away, an About card, a sphere that answers the
 hand over the whole of its surface, its door at the start, in three designs
@@ -17,7 +17,7 @@ from 0.7, the sphere door and the vault door standing whole on the screen of a
 phone held upright and of a tablet either way up; and, from 0.8, its own
 sign-in, with its people and their levels of access, each person's look and
 choices sealed in a space of their own.
-New in 0.9: the Guide is a page of its own, with a guided tour. At its head
+From 0.9, the Guide is a page of its own, with a guided tour. At its head
 lies an open golden book, with the tour's chapters on its left page and the
 chapter to take next on its right, with a gold plaque that begins it; below, a part for
 every room and every part of Nexus, under a divider tab for each group of the
@@ -25,6 +25,10 @@ side bar. Help opens the Guide at the part of the room in hand. The tour walks
 through Nexus itself, a ring round each part it speaks of and a card beside it
 in plain words, and puts back everything it pressed when it ends. It runs on
 the device alone and sends nothing anywhere.
+New in 0.10: when the ten words open nothing, each is checked, and a word
+that is not one of Nexus's words is named by its number, with the nearest
+word; a phrase of more or fewer than ten words is told by its count; and a
+note under the passkey fields says when Caps Lock is on.
 
 | App file | For | Repository |
 | --- | --- | --- |
