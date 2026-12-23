@@ -6,7 +6,7 @@ NO LICENCE IS GRANTED. See LICENCE.txt.
 Each app file is built in the cloud from this repository and put on its
 **Releases** page (on the right of the repository's main page, or add
 `/releases/latest` to its address). Each new build replaces the files there.
-Lares 0.11 is the eleventh build to install: the app's look, its live 3D logo and
+Lares 0.12 is the twelfth build to install: the app's look, its live 3D logo and
 sphere, its sounds and its keys, with the example home it shows; the family's
 top bar, a side bar that folds away, an About card, a sphere that answers the
 hand over the whole of its surface, its door at the start, in three designs
@@ -25,10 +25,15 @@ side bar. Help opens the Guide at the part of the room in hand. The tour walks
 through Lares itself, a ring round each part it speaks of and a card beside it
 in plain words, and puts back everything it pressed when it ends. It runs on
 the device alone and sends nothing anywhere.
-New in 0.11: Nexus is now called Lares, everywhere, and the name is no
+New in 0.12: the sign-in is made stronger. After the update the owner goes in
+first, once. A passkey shorter than twelve characters, or easily guessed, is
+then replaced by a stronger one, and each person with a passkey needs five
+first-time words from the owner, once (People, then New first-time words). On
+an iPhone or iPad, the page can no longer be inspected from a Mac.
+From 0.11, Nexus is called Lares, everywhere, and the name is no
 longer a choice in Display or Settings. Lares installs over Nexus and
 keeps its people, its passkeys and its choices.
-New in 0.10: when the ten words open nothing, each is checked, and a word
+From 0.10, when the ten words open nothing, each is checked, and a word
 that is not one of Lares' words is named by its number, with the nearest
 word; a phrase of more or fewer than ten words is told by its count; and a
 note under the passkey fields says when Caps Lock is on.
@@ -49,8 +54,7 @@ note under the passkey fields says when Caps Lock is on.
 4. Open the downloaded file and tap **Install**, then **Open**.
 
 A newer build installs over the older one and keeps Lares' settings, as long
-as it is signed with the same key. The cloud build keeps one key for this (see
-the repository's README). If the tablet ever says the app is not installed
+as it is signed with the same key (see `SIGNING.md`). If the tablet ever says the app is not installed
 when you update, remove the old Lares first (hold its icon, then Uninstall),
 then install the new file.
 

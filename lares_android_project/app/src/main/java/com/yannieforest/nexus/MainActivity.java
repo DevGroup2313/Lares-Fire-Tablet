@@ -54,22 +54,55 @@ public class MainActivity extends Activity {
             + "chars:document.documentElement.outerHTML.length,crypto:window.__nxProbe||null};})()";
 
     /* what the sign-in needs from the web view (from 0.8): a secure context, the browser's own cryptography (PBKDF2,
-       AES-GCM, ECDSA P-256 with its keys exported and taken back) and the page's storage; run once, in test mode only */
+       AES-GCM, ECDSA P-256 with its keys exported and taken back) and the page's storage; from 0.12 ECDH and HKDF,
+       Argon2id against a known answer, the page's own rules (a script put in does not run, nothing is asked of any
+       address), and a household made through the door itself, then cleared away. Run once, in test mode only, and
+       never where someone has already made Lares theirs. The same check as the iPhone app's. */
     private static final String PROBE_JS =
-            "(function(){if(window.__nxProbe)return;var o={done:false};window.__nxProbe=o;var c=window.crypto,s=c&&c.subtle;"
-            + "o.href=String(location.href).slice(0,40);o.secure=!!window.isSecureContext;o.subtle=!!s;try{localStorage.setItem('nexus-selftest','1');"
-            + "o.storage=localStorage.getItem('nexus-selftest')==='1';localStorage.removeItem('nexus-selftest');"
-            + "}catch(e){o.storage=false;}if(!s){o.done=true;return;}var te=new TextEncoder(),ad=te.encode('nexus-selftest'),iv=c.getRandomValues(new Uint8Array(12)),t0=Date.now();"
-            + "function seal(k){return s.encrypt({name:'AES-GCM',iv:iv,additionalData:ad},k,te.encode('sealed')).then(function(x){return s.decrypt({name:'AES-GCM',iv:iv,additionalData:ad},k,x);"
-            + "}).then(function(p){return new TextDecoder().decode(p)==='sealed';});}s.importKey('raw',te.encode('selftest passkey'),'PBKDF2',false,['deriveKey']).then(function(b){return s.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:c.getRandomValues(new Uint8Array(16)),iterations:100000},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);"
-            + "}).then(function(k){o.ms=Date.now()-t0;return seal(k);}).then(function(v){o.aes=v;return s.importKey('raw',c.getRandomValues(new Uint8Array(32)),{name:'AES-GCM'},false,['encrypt','decrypt']).then(seal);"
-            + "}).then(function(v){o.raw=v;return s.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);"
-            + "}).then(function(kp){var m=te.encode('household');return s.sign({name:'ECDSA',hash:'SHA-256'},kp.privateKey,m).then(function(g){return s.verify({name:'ECDSA',hash:'SHA-256'},kp.publicKey,g,m);"
-            + "}).then(function(v){o.ecdsa=v;return s.exportKey('pkcs8',kp.privateKey);}).then(function(p8){o.pkcs8=p8.byteLength>0;"
-            + "return s.importKey('pkcs8',p8,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);}).then(function(){o.reimport=true;"
-            + "return s.exportKey('spki',kp.publicKey);}).then(function(sp){return s.importKey('spki',sp,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);"
-            + "}).then(function(){o.spki=true;});}).catch(function(e){o.error=String(e&&e.name||e)+': '+String(e&&e.message||'').slice(0,80);"
-            + "}).then(function(){o.done=true;});})();";
+            "(function(){if(window.__nxProbe)return;var o={done:false};window.__nxProbe=o;var c=window.crypto,s=c&&c.subtle;o.href=String(location.href).slice(0,"
+            + "40);o.secure=!!window.isSecureContext;o.subtle=!!s;try{localStorage.setItem('nexus-selftest','1');"
+            + "o.storage=localStorage.getItem('nexus-selftest')==='1';localStorage.removeItem('nexus-selftest');}catch(e){o.storage=false;}if(!s){o.done=true;return;"
+            + "}var te=new TextEncoder(),ad=te.encode('nexus-selftest'),iv=c.getRandomValues(new Uint8Array(12)),t0=Date.now();function later(ms){"
+            + "return new Promise(function(r){setTimeout(r,ms);});}function until(f,n){return new Promise(function(yes,no){(function go(){var v;try{v=f();}catch(e){"
+            + "v=null;}if(v){yes(v);return;}if(n--<1){no(new Error('waited in vain: '+String(f).slice(0,60)));return;}setTimeout(go,150);})();});}function rules(){"
+            + "window.__nxRan=0;var e=document.createElement('script');e.textContent='window.__nxRan=1';document.body.appendChild(e);e.remove();"
+            + "o.noscript=window.__nxRan===0;return fetch(location.href).then(function(){o.nofetch=false;},function(){o.nofetch=true;});}function worker(){"
+            + "return new Promise(function(r){try{var w=new Worker(URL.createObjectURL(new Blob(['postMessage(1)'],{type:'text/javascript'})));"
+            + "w.onmessage=function(){o.worker=true;r();};w.onerror=function(){o.worker=false;r();};setTimeout(r,3000);}catch(e){o.worker=false;r();}});}"
+            + "function q(x){return document.querySelector(x);}function put(n,v){q('#sgCard [name='+n+']').value=v;}function next(){"
+            + "q('#sgCard button[type=submit]').click();}function walk(){var had={},i,t2=Date.now(),pw='quiet-lantern-brook-41',words=[];for(i=0;"
+            + "i<localStorage.length;i++)had[localStorage.key(i)]=1;if(had['nexus-signin-people']||had['nexus-signin-mark']||had['nexus-signin-lock@owner']){"
+            + "o.walk='a household is here';return;}function clean(){for(var j=localStorage.length-1;j>=0;j--){var k=localStorage.key(j);"
+            + "if(!had[k])localStorage.removeItem(k);}}return until(function(){return window.__sg&&window.__sg.ready&&q('#ndStars .star');},80).then(function(e){"
+            + "e.click();return until(function(){return q('#sgCard [name=p1]');},40);}).then(function(){put('name','Test');put('p1',pw);put('p2',pw);next();"
+            + "return until(function(){return document.querySelectorAll('#sgCard .sg-words li').length===10;},200);}).then(function(){"
+            + "words=Array.from(document.querySelectorAll('#sgCard .sg-words li')).map(function(l){return l.textContent.trim();});next();return until(function(){"
+            + "return q('#sgCard [name=w1]');},40);}).then(function(){var a=Array.from(document.querySelectorAll('#sgCard .sg-f>span:first-child')).map(function(e){"
+            + "return parseInt(e.textContent.replace(/[^0-9]/g,''),10);});put('w1',words[a[0]-1]);put('w2',words[a[1]-1]);next();return until(function(){"
+            + "return document.getElementById('introDoor').hidden;},200);}).then(function(){var g=window.__sg.state();"
+            + "o.kdf=g.kdf.name+' '+(g.kdf.m?Math.round(g.kdf.m/1024)+' MB x '+g.kdf.t:g.kdf.iter);o.held=g.held.join();return window.__sg.room.put('storage',{"
+            + "a:'kept'});}).then(function(){return window.__sg.room.get('storage');}).then(function(v){o.walk=v.a==='kept'&&o.held==='little,some,all';"
+            + "o.walkms=Date.now()-t2;}).then(clean,function(e){clean();throw e;});}function seal(k){return s.encrypt({name:'AES-GCM',iv:iv,additionalData:ad},k,"
+            + "te.encode('sealed')).then(function(x){return s.decrypt({name:'AES-GCM',iv:iv,additionalData:ad},k,x);}).then(function(p){"
+            + "return new TextDecoder().decode(p)==='sealed';});}s.importKey('raw',te.encode('selftest passkey'),'PBKDF2',false,['deriveKey']).then(function(b){"
+            + "return s.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:c.getRandomValues(new Uint8Array(16)),iterations:100000},b,{name:'AES-GCM',length:256},false,"
+            + "['encrypt','decrypt']);}).then(function(k){o.ms=Date.now()-t0;return seal(k);}).then(function(v){o.aes=v;return s.importKey('raw',"
+            + "c.getRandomValues(new Uint8Array(32)),{name:'AES-GCM'},false,['encrypt','decrypt']).then(seal);}).then(function(v){o.raw=v;return s.generateKey({"
+            + "name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);}).then(function(kp){var m=te.encode('household');return s.sign({name:'ECDSA',hash:'SHA-256'}"
+            + ",kp.privateKey,m).then(function(g){return s.verify({name:'ECDSA',hash:'SHA-256'},kp.publicKey,g,m);}).then(function(v){o.ecdsa=v;"
+            + "return s.exportKey('pkcs8',kp.privateKey);}).then(function(p8){o.pkcs8=p8.byteLength>0;return s.importKey('pkcs8',p8,{name:'ECDSA',namedCurve:'P-256'}"
+            + ",false,['sign']);}).then(function(){o.reimport=true;return s.exportKey('spki',kp.publicKey);}).then(function(sp){return s.importKey('spki',sp,{"
+            + "name:'ECDSA',namedCurve:'P-256'},false,['verify']);}).then(function(){o.spki=true;});}).then(function(){return Promise.all([1,2].map(function(){"
+            + "return s.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);}));}).then(function(k){return Promise.all([s.deriveBits({name:'ECDH',"
+            + "public:k[1].publicKey},k[0].privateKey,256),s.deriveBits({name:'ECDH',public:k[0].publicKey},k[1].privateKey,256),s.exportKey('pkcs8',"
+            + "k[0].privateKey),s.exportKey('spki',k[0].publicKey)]);}).then(function(b){var x=new Uint8Array(b[0]),y=new Uint8Array(b[1]);"
+            + "o.ecdh=x.length===32&&x.every(function(v,i){return v===y[i];})&&b[2].byteLength>0&&b[3].byteLength>0;return s.importKey('raw',b[0],'HKDF',false,"
+            + "['deriveKey']);}).then(function(k){return s.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:te.encode('selftest')},k,{"
+            + "name:'AES-GCM',length:256},false,['encrypt','decrypt']).then(seal);}).then(function(v){o.hkdf=v;if(typeof LaresArgon2!=='function')return;"
+            + "var t1=Date.now(),salt=new Uint8Array(16).fill(7),h=LaresArgon2()(te.encode('correct horse'),salt,2,19456,1,32);o.argonms=Date.now()-t1;"
+            + "o.argon=Array.from(h).map(function(x){return ('0'+x.toString(16)).slice(-2);}"
+            + ").join('')==='7132e6a6028b7abb94eb36beb767146777cd7c75426211a827c8a7a5c50d7307';return rules().then(worker).then(walk);}).catch(function(e){"
+            + "o.error=String(e&&e.name||e)+': '+String(e&&e.message||'').slice(0,80);}).then(function(){o.done=true;});})();";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,6 +110,8 @@ public class MainActivity extends Activity {
         Intent start = getIntent();
         selfTest = start != null && start.getBooleanExtra("nexus_selftest", false);
 
+        // 0.12: no inspecting the page from a computer (Android's default for an app such as this one, said here so that it stays)
+        WebView.setWebContentsDebuggingEnabled(false);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -132,7 +167,7 @@ public class MainActivity extends Activity {
                     view.postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            view.evaluateJavascript(SELFTEST_JS, value -> Log.i(TAG, "LARES_SELFTEST PAGE " + value));
+                            report(view, 40);
                         }
                     }, 9000);
                 }
@@ -142,6 +177,17 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(PAGE);
+    }
+
+    /* test mode only: say what the page answered, once its check is done (or after a minute more, as it stands) */
+    private static void report(final WebView view, final int turns) {
+        view.evaluateJavascript(SELFTEST_JS, value -> {
+            if (turns > 0 && (value == null || !value.contains("\"done\":true"))) {
+                view.postDelayed(() -> report(view, turns - 1), 1500);
+            } else {
+                Log.i(TAG, "LARES_SELFTEST PAGE " + value);
+            }
+        });
     }
 
     private void openOutside(Uri u) {

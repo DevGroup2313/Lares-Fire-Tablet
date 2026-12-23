@@ -33,7 +33,7 @@ echo "$json" | python3 -c '
 import json, sys
 r = json.loads(sys.stdin.read().strip())
 c = r.get("crypto") or {}
-need = ("secure", "subtle", "storage", "aes", "raw", "ecdsa", "pkcs8", "reimport", "spki")
+need = ("secure", "subtle", "storage", "aes", "raw", "ecdsa", "pkcs8", "reimport", "spki", "ecdh", "hkdf", "argon", "noscript", "nofetch", "walk")
 yes = lambda k: "yes" if c.get(k) is True else "NO"
 cok = c.get("done") is True and all(c.get(k) is True for k in need)
 ok = r.get("title") == "Lares" and r.get("sound") and r.get("drawing") and r.get("app") == "android" and cok
@@ -43,6 +43,9 @@ print("* What the sign-in needs, at %s: a secure context %s; the browser\x27s cr
       "a key of 32 bytes %s; ECDSA P-256 %s, its key exported %s, taken back %s, its public half %s%s"
       % (c.get("href", "?"), yes("secure"), yes("subtle"), yes("storage"), yes("aes"), c.get("ms", "?"), yes("raw"), yes("ecdsa"),
          yes("pkcs8"), yes("reimport"), yes("spki"), ("; error: " + c["error"]) if c.get("error") else ""))
+print("* From 0.12: ECDH %s; HKDF %s; Argon2id\x27s known answer %s (19 MB worked through twice in %s ms); a worker of its own: %s" % (yes("ecdh"), yes("hkdf"), yes("argon"), c.get("argonms", "?"), yes("worker")))
+print("* The page\x27s own rules: a script put into it does not run %s; no address is asked %s" % (yes("noscript"), yes("nofetch")))
+print("* A household made at the door, and something kept in a room and read again: %s, with %s, holding the keys %s, in %s ms" % (yes("walk"), c.get("kdf", "?"), c.get("held", "?"), c.get("walkms", "?")))
 sys.exit(0 if ok else 1)' >> "$SUMMARY" || { echo "::error::the page on the emulator did not hold what it should: $json"; exit 1; }
 if grep -q "page: " selftest.log; then
   echo "::warning::the page reported script errors on the emulator: $(grep "page: " selftest.log | head -2 | tr '\n' ' ')"
