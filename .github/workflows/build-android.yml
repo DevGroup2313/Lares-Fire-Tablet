@@ -7,12 +7,12 @@
 # on your own computer.
 #
 # The signing key: Android installs a new build over an older one only when
-# both are signed with the same key. From 0.12 the app is signed with the
-# owner's own key once the owner has put one in this repository's secrets
-# (SIGNING.md has the steps). Until then it is signed as before, with Android's
-# own debug key, made by the first build and kept in this repository's build
-# cache; GitHub drops a cache nobody has read for 7 days, so every Monday a
-# small job only reads it.
+# both are signed with the same key. That key is the owner's own, in this
+# repository's secrets (SIGNING.md has the steps). While there is none, each
+# build is signed with a key made for it alone and thrown away, so a tablet
+# must remove the Lares it has before it installs the next. (Until 0.12 this
+# file meant to keep one key in the build cache, but looked for it in a folder
+# where it never was, so no key was ever kept.)
 name: Build Lares for Fire and Android
 
 on:
@@ -25,43 +25,23 @@ on:
       - 'tools/**'
       - '.github/workflows/build-android.yml'
   workflow_dispatch:
-  schedule:
-    - cron: '23 5 * * 1'
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}-${{ github.event_name == 'schedule' && 'key' || 'build' }}
+  group: android-${{ github.ref }}-build
   cancel-in-progress: true
 
 jobs:
-  keep-key:
-    name: Keep the signing key (read it, so GitHub keeps it)
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Read the signing key
-        id: key
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/.android/debug.keystore
-          key: nexus-signing-key-v1
-      - name: Say whether it was there
-        run: |
-          echo "The signing key was found: ${{ steps.key.outputs.cache-hit == 'true' }}" | tee -a "$GITHUB_STEP_SUMMARY"
-
   android:
     name: Build, test on an emulator, publish
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     outputs:
       name: ${{ steps.who.outputs.name }}
       file: ${{ steps.who.outputs.file }}
       build: ${{ steps.who.outputs.build }}
-    env:
-      OWN_KEY: ${{ secrets.LARES_ANDROID_KEYSTORE != '' }}
     steps:
       - name: Get the project
         uses: actions/checkout@v5
@@ -92,13 +72,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: The signing key, the same as every earlier build's
-        id: key
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/.android/debug.keystore
-          key: nexus-signing-key-v1
-
       - name: Put the current page into the app
         run: |
           mkdir -p lares_android_project/app/src/main/assets
@@ -127,14 +100,6 @@ jobs:
           test -f "$APK" || { echo "::error::no signed app was made"; ls -la app/build/outputs/apk/release/ || true; exit 1; }
           unzip -l "$APK" | grep -q "assets/lares.html" || { echo "::error::the page is not inside the app"; exit 1; }
           ls -la "$APK"
-
-      - name: Keep the signing key for the next builds (the first build only)
-        if: steps.key.outputs.cache-hit != 'true' && env.OWN_KEY != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v5
-        with:
-          path: ~/.android/debug.keystore
-          key: nexus-signing-key-v1
 
       - name: Let the emulator use hardware acceleration
         run: |
@@ -201,9 +166,10 @@ jobs:
         run: |
           if [ -n "$LARES_ANDROID_KEYSTORE" ]; then
             bash tools/sign_with_own_key.sh out/app-release.apk
-            echo "* Signed with the owner's own key" >> "$GITHUB_STEP_SUMMARY"
+            echo "* Signed with the owner's own key: it installs over the build before it" >> "$GITHUB_STEP_SUMMARY"
+            echo "LARES_OWN_KEY=yes" >> "$GITHUB_ENV"
           else
-            echo "* Signed with the key the first build made, as every build so far: the owner has put no key of their own in the secrets yet (SIGNING.md)" >> "$GITHUB_STEP_SUMMARY"
+            echo "* Signed with a key made for this build alone: a tablet must remove the Lares it has first. SIGNING.md says how the owner gives the build a key of their own" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: The app's signature
@@ -211,7 +177,7 @@ jobs:
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$BT/apksigner" verify --print-certs out/app-release.apk | tee "$RUNNER_TEMP/certs.txt"
           echo "### Signature" >> "$GITHUB_STEP_SUMMARY"
-          echo "* Signing certificate (SHA-256): \`$(grep -m1 'SHA-256' "$RUNNER_TEMP/certs.txt" | sed 's/.*: //')\`; the same in every build means each installs over the one before" >> "$GITHUB_STEP_SUMMARY"
+          echo "* Signing certificate (SHA-256): \`$(grep -m1 'SHA-256' "$RUNNER_TEMP/certs.txt" | sed 's/.*: //')\`" >> "$GITHUB_STEP_SUMMARY"
           cp out/app-release.apk "out/${APP_FILE}-Android-Fire.apk"
 
       - name: GitHub's record of the build that made this file

@@ -43,10 +43,9 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            // Android's own debug key, which the cloud build keeps from one build to the next, so each new build
-            // installs over the one before and keeps Lares' settings. From 0.12, once the owner has put a key of
-            // their own in the repository's secrets, the cloud build signs the app again with that one before it is
-            // published (SIGNING.md). No key or password is kept in this repository.
+            // Android's own debug key, made afresh on each build machine. Once the owner has put a key of their own in
+            // the repository's secrets, the cloud build signs the app again with that one before it is published, and
+            // each build then installs over the one before (SIGNING.md). No key or password is kept in this repository.
             signingConfig signingConfigs.debug
         }
     }

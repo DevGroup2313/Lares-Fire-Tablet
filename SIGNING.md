@@ -4,16 +4,17 @@ NO LICENCE IS GRANTED. See LICENCE.txt.
 # A signing key of your own, for Lares on Fire tablets and Android
 
 Android installs an update over an app only when both carry the same
-signature. Until 0.12 that signature came from a key the first cloud build
-made. A key that you make, and only you hold, takes its place here.
+signature. Until you give the cloud build a key, it signs each app with a key
+made for that build alone, so a tablet must remove the Lares it has before it
+installs the next one. A key that you make, and only you hold, ends that.
 
 You make the key on your own computer. No one else should see it: not a chat,
 not an assistant, not a repository.
 
-**Before you begin.** The new key is a new signature, so each tablet must
-remove the old Lares once, then install the new one. Removing it also removes
-that tablet's sign-in and choices, which are made again. Later updates then
-install over it as before.
+**Before you begin.** The first app signed with your key still needs the old
+Lares removed, once. Removing it also removes that tablet's sign-in and
+choices, which are made again. From then on, each update installs over the one
+before and keeps them.
 
 ## On a Mac, in Terminal
 
@@ -41,8 +42,7 @@ base64 -i lares-android.keystore | pbcopy
 4. Copy something else, so that the key leaves the clipboard. Keep
    `lares-android.keystore` and its password in two safe places. If either is
    lost, no later build can update the app you have installed.
-5. Open **Actions**, then **Caches**, and delete `nexus-signing-key-v1`.
-6. Open **Actions**, then **Build Lares for Fire and Android**, then **Run
+5. Open **Actions**, then **Build Lares for Fire and Android**, then **Run
    workflow**. Its summary says *Signed with the owner's own key* and gives the
    fingerprint of its certificate, which stays the same from then on.
 

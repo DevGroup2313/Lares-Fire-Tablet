@@ -53,10 +53,11 @@ note under the passkey fields says when Caps Lock is on.
    for Silk or for the Docs app. You may turn it off again afterwards.
 4. Open the downloaded file and tap **Install**, then **Open**.
 
-A newer build installs over the older one and keeps Lares' settings, as long
-as it is signed with the same key (see `SIGNING.md`). If the tablet ever says the app is not installed
-when you update, remove the old Lares first (hold its icon, then Uninstall),
-then install the new file.
+Android installs a newer build over the older one only when both are signed
+with the same key, the owner's own (see `SIGNING.md`).
+Until the owner has made that key, remove the old Lares first (hold its icon,
+then Uninstall), then install the new file. That tablet's sign-in and choices
+go with the old one, and are made again.
 
 ## iPhone and iPad
 
