@@ -99,7 +99,7 @@ final class Vault {
             case "seal": {
                 final boolean ask = arg.optBoolean("ask");
                 final Work seal = () -> new JSONObject().put("b", text(seal(bytes(arg, "d", 4096), ask))).put("by", ask ? by() : "quiet");
-                if (ask) question("Seal your space with this device", answer, () -> work(answer, seal));
+                if (ask) question("Seal your space with this device", "unset", answer, () -> work(answer, seal));
                 else work(answer, seal);
                 return;
             }
@@ -114,11 +114,11 @@ final class Vault {
                 }
                 if (b[1] == 0) work(answer, open);
                 // the trial that follows a sealing at once: the question just answered still serves
-                else if ("add".equals(arg.optString("say"))) work(o -> {
-                    if ("ask".equals(o.optString("why"))) question("Seal your space with this device", answer, () -> work(answer, open));
+                else if ("add".equals(arg.optString("say"))) raw(o -> {
+                    if ("ask".equals(o.optString("why"))) question("Seal your space with this device", "changed", answer, () -> work(answer, open));
                     else answer.give(o);
                 }, open);
-                else question("Open your space", answer, () -> work(answer, open));
+                else question("Open your space", "changed", answer, () -> work(answer, open));
                 return;
             }
             case "forget":
@@ -134,7 +134,12 @@ final class Vault {
         }
     }
 
+    /* a key that still asks after its question was answered did not take the answer: that is a no */
     private void work(final Answer answer, final Work w) {
+        raw(o -> answer.give("ask".equals(o.optString("why")) ? say("no") : o), w);
+    }
+
+    private void raw(final Answer answer, final Work w) {
         one.execute(() -> {
             JSONObject o;
             try {
@@ -295,14 +300,16 @@ final class Vault {
 
     private String question = "Open your space";
 
-    private void question(String say, Answer answer, Runnable then) {
+    /* none: what is said where the device has no code. A sealing waits for one to be set; what was sealed under a code that
+       has been taken away since is lost, for Android gave its key up with the code */
+    private void question(String say, String none, Answer answer, Runnable then) {
         if (waits != null) {
             answer.give(say("cancel"));
             return;
         }
         question = say;
         if (by().equals("unset")) {
-            answer.give(say("unset"));
+            answer.give(say(none));
             return;
         }
         waits = answer;
