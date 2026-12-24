@@ -6,7 +6,7 @@ NO LICENCE IS GRANTED. See LICENCE.txt.
 Each app file is built in the cloud from this repository and put on its
 **Releases** page (on the right of the repository's main page, or add
 `/releases/latest` to its address). Each new build replaces the files there.
-Lares 0.13 is the thirteenth build to install: the app's look, its live 3D logo and
+Lares 0.14 is the fourteenth build to install: the app's look, its live 3D logo and
 sphere, its sounds and its keys, with the example home it shows; the family's
 top bar, a side bar that folds away, an About card, a sphere that answers the
 hand over the whole of its surface, its door at the start, in three designs
@@ -25,7 +25,13 @@ side bar. Help opens the Guide at the part of the room in hand. The tour walks
 through Lares itself, a ring round each part it speaks of and a card beside it
 in plain words, and puts back everything it pressed when it ends. It runs on
 the device alone and sends nothing anywhere.
-New in 0.13: the recovery sheet, a second paper without which the ten words
+New in 0.14: which recovery sheet a person has is now sealed with their own
+space, so that no one who can change the files takes it away unseen. It is
+done the first time each passkey is given, and an older Lares then no longer
+opens that space. (Hardware keys, also new, are for a Mac or a Windows
+computer, for whoever chooses to use one; a phone or a tablet has no such
+choice yet.)
+From 0.13, the recovery sheet, a second paper without which the ten words
 open nothing. Press your name in the top bar, then My recovery sheet. A phone
 or a tablet does not print it: write the four rows by hand, or make the sheet
 on a computer, and give this device its open code.
