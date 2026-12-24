@@ -126,11 +126,45 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # From 0.15: the device's own store on older Androids, as Fire tablets have them (Fire OS 7 is Android 9, Fire OS 6 is Android 7.1).
+  # Their emulators' web views are too old to show the page, so the store is tried by itself.
+  older:
+    name: The device's own store, Android ${{ matrix.name }}
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 25, name: '7.1' }
+          - { api: 28, name: '9' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: tested-app
+          path: out
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install on the emulator, and try the store
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: default
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash lares_android_project/emulator_selftest.sh out/app-release.apk store
+
   # Apart from the job above, which runs work of others (Gradle, the emulator) and may write nothing: this one signs with the owner's own
   # key, when the owner has put one in this repository's secrets, and publishes (from 0.12)
   publish:
     name: Sign with the owner's own key, if there is one, and publish
-    needs: android
+    needs: [android, older]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

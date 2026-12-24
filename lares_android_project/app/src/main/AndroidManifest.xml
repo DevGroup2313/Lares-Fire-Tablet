@@ -5,8 +5,11 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No permissions at all: the page is served from the app itself, nothing is fetched from the network,
-         and a press is felt through the screen's own touch feedback, which needs none. -->
+    <!-- No permission that is asked of anyone: the page is served from the app itself, nothing is fetched from the
+         network, and a press is felt through the screen's own touch feedback, which needs none. The one below (from
+         0.15) lets the device put its own question, a fingerprint or the code of its lock screen, for whoever has
+         chosen that their space opens only after it. Lares never sees the finger or the code. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <application
         android:allowBackup="false"

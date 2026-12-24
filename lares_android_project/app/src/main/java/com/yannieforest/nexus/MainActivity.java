@@ -25,17 +25,21 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /* Lares for Fire tablets and Android: one web view holding the page the app carries (assets/lares.html), served from
    the app itself at a fixed secure address (https://appassets.androidplatform.net), so the page keeps its settings on
    the device as it would on a web address. Nothing is fetched from the network. A link to another site opens in the
-   device's browser. The page is given two things only: the press felt under a finger (NexusNative.touch), and the
-   colour of the bars round it, which follow its day or night (NexusNative.look). */
+   device's browser. The page is given three things only: the press felt under a finger (NexusNative.touch), the colour
+   of the bars round it, which follow its day or night (NexusNative.look), and (from 0.15) the device's own protected
+   store, to seal a few bytes and to open them again on this device alone (NexusNative.vault, and Vault.java). */
 public class MainActivity extends Activity {
     private static final String HOME = "appassets.androidplatform.net";
     private static final String PAGE = "https://" + HOME + "/assets/lares.html";
     private static final String TAG = "NexusPage";
     private WebView web;
+    private Vault vault;
     private boolean selfTest;
 
     /* the page says its theme and its colour whenever they change; given to the page once it has loaded */
@@ -57,7 +61,7 @@ public class MainActivity extends Activity {
        AES-GCM, ECDSA P-256 with its keys exported and taken back) and the page's storage; from 0.12 ECDH and HKDF,
        Argon2id against a known answer, the page's own rules (a script put in does not run, nothing is asked of any
        address), and a household made through the door itself, with (from 0.13) a recovery sheet of its own, tried
-       together with its ten words, then cleared away. Run once, in test mode only, and
+       together with its ten words, and (from 0.15) the device's own store at work, then cleared away. Run once, in test mode only, and
        never where someone has already made Lares theirs. The same check as the iPhone app's. */
     private static final String PROBE_JS =
             "(function(){if(window.__nxProbe)return;var o={done:false};window.__nxProbe=o;var c=window.crypto,s=c&&c.subtle;"
@@ -85,8 +89,21 @@ public class MainActivity extends Activity {
             + "}).then(function(v){kept=v.a==='kept';return open('#sgCard [data-sg=sheetcode]');}).then(function(){next();return until(function(){"
             + "return q('#sgCard [name=sk]');},40);}).then(function(){put('ph',words.join(' '));put('sk',rows.join(' '));next();return until(function(){"
             + "return /Both papers are right/.test((q('#sgCard .sg-msg')||{}).textContent||'');},300);}).then(function(){o.sheet=kept;o.sheetms=Date.now()-t3;});"
-            + "}return until(function(){return window.__sg&&window.__sg.ready&&q('#ndStars .star');},80).then(function(e){e.click();return until(function(){"
-            + "return q('#sgCard [name=p1]');},40);}).then(function(){put('name','Test');put('p1',pw);put('p2',pw);next();return until(function(){"
+            + "}function store(){var t4=Date.now(),g=window.__sg.state().store,had2=Object.keys(localStorage);o.store=g;if(!g.on)return;"
+            + "window.__nx.room('people');return until(function(){return q('#room .rhead [data-a=sgAdd]');},40).then(function(e){e.click();"
+            + "return until(function(){return q('#sgCard [name=name]');},40);}).then(function(){put('name','Cleo');"
+            + "q('#sgCard [data-sg=lvl][data-v=little]').click();q('#sgCard [data-sg=pw][data-v=none]').click();next();return until(function(){"
+            + "return /is on the door now/.test(q('#sgCard').textContent);},200);}).then(function(){next();return until(function(){"
+            + "return document.getElementById('introDoor').hidden;},100);}).then(function(){var k=Object.keys(localStorage).filter(function(x){"
+            + "return had2.indexOf(x)<0&&/^nexus-signin-lock@/.test(x);})[0],r=JSON.parse(localStorage.getItem(k));"
+            + "o.quiet=!!r.dev.b&&!r.dev.iv&&!localStorage.getItem('nexus-signin-device');o.storems=Date.now()-t4;if(['face','touch','finger',"
+            + "'code'].indexOf(g.by)<0)return;q('#sgKey').click();return until(function(){return q('#sgMenu [data-sgm=here]');},20).then(function(e){e.click();"
+            + "return until(function(){return q('#sgCard .sg-note');},40);}).then(function(){next();return until(function(){return q('#sgCard [name=p]');},40);"
+            + "}).then(function(){put('p',pw);next();return until(function(){var m=(q('#sgCard .sg-msg')||{}).textContent||'';if(m)o.heresaid=m;"
+            + "return document.getElementById('introDoor').hidden&&window.__sg.state().here;},400);}).then(function(){"
+            + "var h=JSON.parse(localStorage.getItem('nexus-signin-lock@owner')).dek.hw;o.here=h.length===1&&!!h[0].b;});});}return until(function(){"
+            + "return window.__sg&&window.__sg.ready&&q('#ndStars .star');},80).then(function(e){e.click();return until(function(){return q('#sgCard [name=p1]');"
+            + "},40);}).then(function(){put('name','Test');put('p1',pw);put('p2',pw);next();return until(function(){"
             + "return document.querySelectorAll('#sgCard .sg-words li').length===10;},200);}).then(function(){"
             + "words=Array.from(document.querySelectorAll('#sgCard .sg-words li')).map(function(l){return l.textContent.trim();});next();return until(function(){"
             + "return q('#sgCard [name=w1]');},40);}).then(function(){"
@@ -94,10 +111,10 @@ public class MainActivity extends Activity {
             + "10);});put('w1',words[a[0]-1]);put('w2',words[a[1]-1]);next();return until(function(){return document.getElementById('introDoor').hidden;},200);"
             + "}).then(function(){var g=window.__sg.state();o.kdf=g.kdf.name+' '+(g.kdf.m?Math.round(g.kdf.m/1024)+' MB x '+g.kdf.t:g.kdf.iter);"
             + "o.held=g.held.join();return window.__sg.room.put('storage',{a:'kept'});}).then(function(){return window.__sg.room.get('storage');"
-            + "}).then(function(v){o.walk=v.a==='kept'&&o.held==='little,some,all';o.walkms=Date.now()-t2;return sheet();}).then(clean,function(e){clean();"
-            + "throw e;});}function seal(k){return s.encrypt({name:'AES-GCM',iv:iv,additionalData:ad},k,te.encode('sealed')).then(function(x){return s.decrypt({"
-            + "name:'AES-GCM',iv:iv,additionalData:ad},k,x);}).then(function(p){return new TextDecoder().decode(p)==='sealed';});}s.importKey('raw',"
-            + "te.encode('selftest passkey'),'PBKDF2',false,['deriveKey']).then(function(b){return s.deriveKey({name:'PBKDF2',hash:'SHA-256',"
+            + "}).then(function(v){o.walk=v.a==='kept'&&o.held==='little,some,all';o.walkms=Date.now()-t2;return sheet();}).then(store).then(clean,function(e){"
+            + "clean();throw e;});}function seal(k){return s.encrypt({name:'AES-GCM',iv:iv,additionalData:ad},k,te.encode('sealed')).then(function(x){"
+            + "return s.decrypt({name:'AES-GCM',iv:iv,additionalData:ad},k,x);}).then(function(p){return new TextDecoder().decode(p)==='sealed';});"
+            + "}s.importKey('raw',te.encode('selftest passkey'),'PBKDF2',false,['deriveKey']).then(function(b){return s.deriveKey({name:'PBKDF2',hash:'SHA-256',"
             + "salt:c.getRandomValues(new Uint8Array(16)),iterations:100000},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}).then(function(k){"
             + "o.ms=Date.now()-t0;return seal(k);}).then(function(v){o.aes=v;return s.importKey('raw',c.getRandomValues(new Uint8Array(32)),{name:'AES-GCM'},"
             + "false,['encrypt','decrypt']).then(seal);}).then(function(v){o.raw=v;return s.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign',"
@@ -125,6 +142,7 @@ public class MainActivity extends Activity {
 
         // 0.12: no inspecting the page from a computer (Android's default for an app such as this one, said here so that it stays)
         WebView.setWebContentsDebuggingEnabled(false);
+        vault = new Vault(this);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -188,6 +206,11 @@ public class MainActivity extends Activity {
         });
 
         setContentView(web);
+        if (start != null && start.getBooleanExtra("nexus_vaulttest", false)) {
+            // once the app stands on the screen, for the device's own question needs it there
+            web.postDelayed(() -> vault.selfTest(said -> Log.i(TAG, "LARES_SELFTEST VAULT " + said)), 2500);
+            return;
+        }
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(PAGE);
     }
@@ -245,8 +268,39 @@ public class MainActivity extends Activity {
         decor.setSystemUiVisibility(f);
     }
 
+    /* an answer for the page, if it is still Lares' own page that asked */
+    private void tell(int n, JSONObject answer) {
+        if (web != null && ours()) web.evaluateJavascript("window.__sg&&window.__sg.keyBack(" + n + "," + answer + ")", null);
+    }
+
+    private boolean ours() {
+        String u = web.getUrl();
+        return u != null && u.split("[?#]", 2)[0].equals(PAGE);
+    }
+
+    @Override
+    protected void onActivityResult(int asked, int result, Intent data) {
+        super.onActivityResult(asked, result, data);
+        if (asked == Vault.ASKED && vault != null) vault.answered(result == RESULT_OK ? "" : "cancel");
+    }
+
     /* what the page may ask of the app */
     final class Native {
+        /* the device's own protected store: what is asked comes as JSON ({op, arg, n}), the answer goes to SG.keyBack */
+        @JavascriptInterface
+        public void vault(final String asked) {
+            if (asked == null || asked.length() > 40000) return;
+            runOnUiThread(() -> {
+                if (web == null || !ours()) return;
+                try {
+                    JSONObject o = new JSONObject(asked), arg = o.optJSONObject("arg");
+                    final int n = o.getInt("n");
+                    vault.ask(o.getString("op"), arg == null ? new JSONObject() : arg, answer -> tell(n, answer));
+                } catch (JSONException ignored) {
+                }
+            });
+        }
+
         /* a key pressed under a finger: the device's own firm press (her words, 4 December 2026: "the buttons feel
            empty with no heavy press"); a device with no motor, as most Fire tablets are, feels nothing */
         @JavascriptInterface
